@@ -96,8 +96,8 @@ CALLS.forEach(c=>{ const ev=EVENTS.find(e=>e.poster===c.poster), open=!c.deadlin
 NEWSLETTERS.forEach(x=>{ const m=String(MI[x.month]).padStart(2,'0');
   ITEMS.push({id:`nl-${x.year}-${m}`, tags:['newsletter'], sort:`${x.year}-${m}-01`, show:`${x.month} ${x.year}`, title:`ניוזלטר ${x.month} ${x.year}`, nl:x,
     lede:'העדכון החודשי של את״י: מאבקים, הישגים, אירועים וקולות קוראים.',
-    body:['<span class="draft">אב טיפוס</span> כאן יוצג התוכן המלא של הגיליון, בפורמט של שאר העדכונים: טקסט, תמונות וקישורים, בלי לצאת מהאתר.'],
-    cta2:['לגיליון המקורי ב-Mailchimp', x.url]}); });
+    body:['הגיליון המלא, עם כל הטקסטים, התמונות והקישורים, זמין לקריאה בגרסת המייל.'],
+    cta2:['לקריאת הגיליון המלא', x.url]}); });
 (()=>{ const it=ITEMS.find(i=>i.id==='ev-sym3'); if(!it) return; Object.assign(it, {img:'n_sym3', poster:false, credit:'צילום: אפרת מזור', alt:'שולחנות ארוכים ונרות על הבמה בערב הסימפוזיון',
   lede:'איזו תקופה משוגעת. אנחנו נעים.ות בין ייאוש לתקווה, מנסים.ות להיאחז במה שטוב ובאחד בשנייה.',
   body:['רגע לפני הבחירות זכינו באחד הערבים המרגשים של הסימפוזיון: ״ועדת הצנזורה״. סלון של יצירה ושותפות, משפחה של אמנים ואמניות, הרבה ערק, ענבים, סיפורים, ידע וכישרון. ערב חד פעמי שהזכיר לנו לרגע איך יכול להיראות כאן אחרת.',
@@ -549,7 +549,7 @@ PAGES.calls = () => `${pageHead('calls','קולות קוראים','הזדמנו�
   <section class="blk"><div class="wrap"><p class="measure">קולות קוראים חדשים מתפרסמים כאן, בקבוצת העדכונים בוואטסאפ ובניוזלטר החודשי. <a href="#newsletter">לארכיון הניוזלטרים</a></p></div></section>`;
 
 const NLC = ['--yellow','--pink','--blue','--green','--red','--wine'];
-const nlForm = id => `<div class="nlbox"><form class="nl-sign" novalidate><div class="field" style="flex:1;min-width:240px"><label for="nl-${id}">כתובת מייל</label><input type="email" id="nl-${id}" dir="ltr" autocomplete="email"><div class="err"></div></div><button class="join-btn" type="submit">הרשמה</button></form><p class="gal-note">טופס דמה לאב הטיפוס: הכתובת אינה נשמרת.</p></div>`;
+const nlForm = id => `<div class="nlbox"><form class="nl-sign" novalidate><div class="field" style="flex:1;min-width:240px"><label for="nl-${id}">כתובת מייל</label><input type="email" id="nl-${id}" dir="ltr" autocomplete="email"><div class="err"></div></div><div aria-hidden="true" style="position:absolute;left:-5000px"><input type="text" name="hp" tabindex="-1" value=""></div><button class="join-btn" type="submit">הרשמה</button></form><p class="gal-note" role="status">פעם בחודש. אפשר להסיר את ההרשמה בכל עת, בקישור שבתחתית כל גיליון.</p></div>`;
 PAGES.newsletter = () => `${pageHead('newsletter','ניוזלטר','העדכון החודשי של את״י: מאבקים, הישגים, אירועים וקולות קוראים.')}
   <section class="nl-top"><div class="wrap cols"><div><h2 style="font-size:clamp(28px,3vw,40px)">הרשמה לניוזלטר</h2><p style="margin:8px 0 0">פעם בחודש, ישר למייל.</p></div>${nlForm('a')}</div></section>
   <section class="blk"><div class="wrap">
@@ -563,9 +563,26 @@ PAGES.newsletter = () => `${pageHead('newsletter','ניוזלטר','העדכון
     ${nlForm('b')}
   </div></section>`;
 function bindNl(){
-  document.querySelectorAll('.nl-sign').forEach(f=>f.addEventListener('submit',e=>{ e.preventDefault(); const m=f.querySelector('input').value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ f.querySelector('.err').textContent='כתבו כתובת מייל תקינה, למשל name@mail.com.'; return; }
-    f.closest('.nlbox').innerHTML=`<div class="done" role="status"><h2>ההרשמה התקבלה</h2><p>הגיליון הבא יגיע ל-${m.replace(/[<>&]/g,'')}.</p><p class="gal-note" style="color:inherit">טופס דמה: שום מידע לא נשמר.</p></div>`; }));
+  document.querySelectorAll('.nl-sign').forEach(f=>f.addEventListener('submit',e=>{ e.preventDefault();
+    const m=f.querySelector('input[type=email]').value.trim(), err=f.querySelector('.err'), btn=f.querySelector('button');
+    if(f.querySelector('input[name=hp]').value) return;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ err.textContent='כתבו כתובת מייל תקינה, למשל name@mail.com.'; return; }
+    err.textContent=''; btn.disabled=true; btn.textContent='שולח…';
+    const safe=m.replace(/[<>&]/g,''), box=f.closest('.nlbox');
+    const fail=msg=>{ btn.disabled=false; btn.textContent='הרשמה'; err.innerHTML=msg; };
+    const cb='mc_cb_'+Date.now(), s=document.createElement('script');
+    const t=setTimeout(()=>{ cleanup(); fail('ההרשמה לא הושלמה. נסו שוב בעוד רגע, או כתבו לנו ל-'+MAIL+'.'); },12000);
+    function cleanup(){ clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb]=r=>{ cleanup();
+      if(r && r.result==='success'){ box.innerHTML=`<div class="done" role="status"><h2>כמעט סיימנו</h2><p>שלחנו מייל לאישור ההרשמה אל ${safe}. ההרשמה תושלם אחרי לחיצה על הקישור שבו.</p></div>`; return; }
+      const msg=String((r&&r.msg)||'');
+      if(/already subscribed|is already/i.test(msg)){ box.innerHTML=`<div class="done" role="status"><h2>הכתובת כבר רשומה</h2><p>${safe} כבר נמצאת ברשימת התפוצה, והגיליון הבא יגיע אליה.</p></div>`; return; }
+      if(/too many/i.test(msg)){ fail('נשלחו כמה ניסיונות הרשמה מהכתובת הזו. נסו שוב מאוחר יותר.'); return; }
+      fail('לא הצלחנו לרשום את הכתובת. בדקו שהיא נכונה, או כתבו לנו ל-'+MAIL+'.'); };
+    const q=new URLSearchParams({u:MAILCHIMP.u,id:MAILCHIMP.id,f_id:MAILCHIMP.f_id,EMAIL:m,c:cb}); q.set('b_'+MAILCHIMP.u+'_'+MAILCHIMP.id,'');
+    s.src=MAILCHIMP.base+'/subscribe/post-json?'+q.toString(); s.onerror=()=>{ cleanup(); fail('ההרשמה לא הושלמה. נסו שוב בעוד רגע, או כתבו לנו ל-'+MAIL+'.'); };
+    document.body.appendChild(s);
+  }));
 }
 
 PAGES.join = () => `${pageHead('join','הצטרפות','יוצר או יוצרת אינם צריכים לעמוד לבד מול מוסדות, מעסיקים ומערכות ציבוריות.')}

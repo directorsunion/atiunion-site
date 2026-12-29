@@ -118,7 +118,9 @@ const nowKey = i => (i.ev && i.ev.date) || i.deadline || ('9'+String(99999999-Nu
 const nowItems = () => ITEMS.filter(i=>i.upcoming).sort((a,b)=>nowKey(a).localeCompare(nowKey(b)));
 const pastItems = () => ITEMS.filter(i=>!i.upcoming).sort(byDesc);
 const tagStrip = t => { const g=TAGS[t]; return `<span class="tg" style="--c:var(${g.c})"><i aria-hidden="true"></i>${g.l}</span>`; };
+const yrTile = big => `<div class="${big?'nlhero':'nimg'} yrtile" role="img" aria-label="2026 מתחלף ל-2027"><span class="yrt-k mono">סיכום שנה</span><span class="yrt-n mono" dir="ltr"><i>2</i><i>0</i><i>2</i><span class="yrt-roll"><span><i>6</i><i>7</i><i>6</i></span></span></span><span class="yrt-s"></span></div>`;
 function media(it, big){
+  if(it.special==='year') return yrTile(big);
   if(!it.nl && !it.img){ const g=TAGS[it.tags[0]]; return `<div class="${big?'nlhero':'nimg nlimg'} txtile" style="--c:var(${g.c});--tc:${tc(g.t)}"><span class="nlm">${it.kicker||g.l}</span><span class="nly">${it.show||''}</span></div>`; }
   if(it.nl){ const g=TAGS.newsletter; return `<div class="${big?'nlhero':'nimg nlimg'}" style="--c:var(${g.c});--tc:${tc(g.t)}"><span class="nlm">${it.nl.month}</span><span class="nly">${it.nl.year}</span></div>`; }
   if(big) return `<figure${it.poster?' class="pfig"':''}><img src="${IMG[it.img]}" alt="${it.alt||''}">${it.credit?`<figcaption>${it.credit}</figcaption>`:''}</figure>`;
@@ -225,7 +227,7 @@ function rowUp(it){
   const date = v ? evDate(v) : (it.show||'');
   const btn = open ? 'לקול הקורא ולהגשה' : v ? (v.url?'לפרטים ולהרשמה':'לפרטים') : it.tags.includes('calls') ? 'לפרטים' : 'להמשך קריאה';
   const subs = (v ? [v.who, v.line, it.lede] : [it.kicker, itemExcerpt(it)]).filter(Boolean);
-  const pic = picOf(it);
+  const pic = it.special==='year' ? yrTile() : picOf(it);
   return `<article class="evup"><div class="evup-txt"><div class="evtop">${badge(it)}${date?`<span class="evdate" style="background:var(${g.c});color:${tc(g.t)}">${date}</span>`:''}</div>
     ${!feedFilter?`<div class="evtg">${it.tags.map(tagStrip).join('')}</div>`:''}
     <h3 class="evt"><a href="#n-${it.id}">${it.title}</a></h3>${subs.map(x=>`<p class="evsub">${x}</p>`).join('')}
@@ -234,7 +236,7 @@ function rowUp(it){
 function rowArch(it){
   const v=it.ev, date = v ? evDate(v) : (it.show||'');
   const lab = v ? v.who : it.nl ? 'העדכון החודשי של את״י' : it.kicker || it.tags.map(t=>TAGS[t].l).join(', ');
-  const pic = picOf(it, true);
+  const pic = it.special==='year' ? yrTile() : picOf(it, true);
   return `<a class="eva" ${itemHref(it)}><h3 class="evt">${it.title}</h3><div class="evrow"><span>${lab}</span><span class="d">${date}</span></div><div class="evimg">${pic}</div></a>`;
 }
 function feedPage(){
@@ -706,7 +708,7 @@ function yearPage(){
     S('y-olive', `${K(Y.community.kicker)}<h2 class="a">${Y.community.title}</h2><div class="ytwo">${col(Y.community.a)}${col(Y.community.b,5)}</div>`),
     S('y-paper', `${K(Y.next.kicker)}<h2 class="a">${Y.next.title}</h2><div class="ytiles">${Y.next.items.map(([h,p],i)=>`<div class="ytile yline a a-up" style="--d:${3+i}"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`),
     S('y-black', `<div class="ysplit"><div>${K(Y.biennale.kicker)}<h2 class="a">${Y.biennale.title}</h2><div class="ynums ynums-col">${Y.biennale.nums.map((n,i)=>`<div class="ynum a" style="--d:${3+i*2}"><b class="ycount mono" data-to="${n[0]}"${n[2]?` dir="${n[2]}"`:''}>${n[0]}</b><span>${n[1]}</span></div>`).join('')}</div><a class="join-btn a" style="--d:9" href="#n-call-biennale">לפרטים ולכרטיסים</a></div><a class="ybien-img a a-spin" style="--d:2" href="#n-call-biennale"><img src="${IMG.biennale}" alt="כרזת הביאנלה הראשונה לעיצוב בתיאטרון"></a></div>`),
-    S('y-paper', `${K('2027')}<h2 class="a">הוועד המנהל והמנכ״לית</h2><div class="yfaces">${BOARD.map((b,i)=>`<a class="yface a a-pop" href="#board" style="--d:${2+i*.6};--c:var(${b.c})"><img src="${IMG['p_'+b.id]}" alt=""><b>${b.n}</b><small>${b.note||b.r}</small></a>`).join('')}</div>`),
+    S('y-paper', `${K('2027')}<h2 class="a">הוועד המנהל והמנכ״לית</h2><div class="yfaces">${BOARD.filter(b=>b.g!=='adv').map((b,i)=>`<a class="yface a a-pop" href="#board" style="--d:${2+i*.6};--c:var(${b.c})"><img src="${IMG['p_'+b.id]}" alt=""><b>${b.n}</b><small>${b.r}</small></a>`).join('')}</div>${BOARD.filter(b=>b.g==='adv').map(b=>`<a class="yadv a" style="--d:9" href="#board"><img src="${IMG['p_'+b.id]}" alt=""><span><small>יועץ לסקטור המוזיקאים, אינו חבר הוועד</small><b>${b.n}</b></span></a>`).join('')}`),
     S('y-ink yend ycenter', `${K('2027')}<p class="yend-he a">נמשיך לבנות את האיגוד.<br>אנחנו יחד בזה.</p><p class="yend-ar a" style="--d:3" lang="ar" dir="rtl">سنواصل بناء النقابة.<br>نحن معًا في هذا المسعى.</p><div class="yend-cta a" style="--d:5"><a class="join-btn" href="#join">להצטרפות לאת״י</a><a class="ghost" href="#news">למה קורה באיגוד</a></div>`, {shapes:16, seed:31})
   ];
   return `<article class="yr26" id="yr26" aria-label="סיכום שנה 2026">

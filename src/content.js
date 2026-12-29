@@ -145,7 +145,7 @@ const CALLS = [
    'ניתן להגיש גם בקבוצות.'],
   url:'https://modusforms.pro.typeform.com/workspace27', poster:'c_shhut'}
 ];
-const BOARD_GROUPS = [['lead','הנהלת האיגוד'],['dir','בימוי'],['dirplay','בימוי ומחזאות'],['music','מוזיקה']];
+const BOARD_GROUPS = [['lead','הנהלת האיגוד'],['dir','בימוי'],['dirplay','בימוי ומחזאות'],['music','מוזיקה'],['adv','יועץ לוועד (אינו חבר הוועד)']];
 const BOARD = [
  {id:'nitzan-neuman', n:'ניצן נוימן', r:'מנכ״לית, במאית', g:'lead', c:'--hot'},
  {id:'yair-sherman', n:'יאיר שרמן', r:'יו״ר, במאי', g:'lead', c:'--blue'},
@@ -157,7 +157,7 @@ const BOARD = [
  {id:'roni-brodetzky', n:'רוני ברודצקי', r:'במאית ומחזאית', g:'dirplay', c:'--wine'},
  {id:'yaara-reshef', n:'יערה רשף נהור', r:'מחזאית, במאית ודרמטורגית', g:'dirplay', c:'--yellow'},
  {id:'lior-ronen', n:'ליאור רונן', r:'מוזיקאי', g:'music', c:'--blue'},
- {id:'itamar-gross', n:'איתמר גרוס', r:'מוזיקאי', note:'יועץ לסקטור המוזיקאים', g:'music', c:'--red'}
+ {id:'itamar-gross', n:'איתמר גרוס', r:'מוזיקאי', note:'יועץ לסקטור המוזיקאים', g:'adv', c:'--red'}
 ];
 const NEWS = [
  {id:'seminar', date:'12.11.2026', img:'n_seminar', alt:'נציגי מכללת סמינר הקיבוצים ואת״י בחתימה על ההסדר',

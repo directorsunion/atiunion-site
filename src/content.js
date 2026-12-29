@@ -18,7 +18,7 @@ IMG['yr_grid']='/img/yr_grid.jpg';
 Object.assign(IMG, {"mc_photo": "/img/mc_photo.jpg", "s3a": "/img/s3a.jpg", "s3b": "/img/s3b.jpg", "s3c": "/img/s3c.jpg", "s3d": "/img/s3d.jpg", "leb1": "/img/leb1.jpg", "leb2": "/img/leb2.jpg", "leb3": "/img/leb3.jpg", "leb4": "/img/leb4.jpg", "leb5": "/img/leb5.jpg", "leb6": "/img/leb6.jpg"});
 const MAILTO = 'mailto:directorsunion@gmail.com';
 const MAIL = '<a href="mailto:directorsunion@gmail.com" dir="ltr">directorsunion@gmail.com</a>';
-const DRAFT = '<span class="draft">טיוטה לאישור</span>';
+const DRAFT = ''; /* לסימון תוכן שממתין לאישור: '<span class="draft">טיוטה לאישור</span>' */
 
 /* ---------- members (from the index form) ---------- */
 const MEMBERS = [

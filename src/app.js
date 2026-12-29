@@ -678,123 +678,42 @@ function barify(){
 const yrShapes = (n, seed) => { const C=['--c-red','--c-blue','--c-olive','--c-brown','--c-mag','--c-sky','--c-forest'], K=['c','s','t','c','s'];
   let r=seed; const rnd=()=>{ r=(r*9301+49297)%233280; return r/233280; };
   return Array.from({length:n},(_,i)=>{ const k=K[i%K.length], sz=18+Math.round(rnd()*46);
-    return `<i class="ysh ysh-${k}" style="--x:${Math.round(rnd()*94)}%;--y:${Math.round(rnd()*90)}%;--s:${sz}px;--c:var(${C[i%C.length]});--v:${(rnd()*2-1).toFixed(2)};--r:${Math.round(rnd()*360)}deg"></i>`; }).join(''); };
+    return `<i class="ysh ysh-${k}" style="--x:${Math.round(rnd()<.5?rnd()*14:84+rnd()*12)}%;--y:${Math.round(4+rnd()*86)}%;--s:${sz}px;--c:var(${C[i%C.length]});--v:${(rnd()*2-1).toFixed(2)};--r:${Math.round(rnd()*360)}deg"></i>`; }).join(''); };
 const yrNum = (v, lab, opt={}) => `<div class="ynum ${opt.cls||''}"><b class="ycount" data-to="${v}"${opt.dir?` dir="${opt.dir}"`:''}>${v}</b><span>${lab}</span></div>`;
 const yrHead = (k, t, s) => `<header class="yhd yrv"><span class="ykick mono">${k}</span><h2>${t}</h2>${s?`<p>${s}</p>`:''}</header>`;
 
 function yearPage(){
   const Y = YEAR26;
-  const twoCols = (a,b) => `<div class="ytwo">${[a,b].map(c=>`<div class="ycol yrv"><span class="yyear mono">${c.y}</span>${c.items.map(([h,p])=>`<div class="yrow"><h3>${h}</h3>${p?`<p>${p}</p>`:''}</div>`).join('')}</div>`).join('')}</div>`;
-  return `<article class="yr26" id="yr26">
-
-  <section class="ych yhero" data-ch style="--h:190vh"><div class="ystick">
-    <div class="yshapes" aria-hidden="true">${yrShapes(26,7)}</div>
-    <div class="yhero-in">
-      <p class="ykick mono">${Y.hero.kicker}</p>
-      <h1 class="ybig" aria-label="2026"><span>2</span><span>0</span><span>2</span><span>6</span></h1>
-      <p class="ysub">${Y.hero.title}</p>
-      <p class="ymeta mono">${Y.hero.meta}</p>
-    </div>
-    <div class="yhint mono" aria-hidden="true">גללו</div>
-    <div class="yiris" aria-hidden="true"></div>
-  </div></section>
-
-  <section class="ych yname" data-ch data-steps="3" style="--h:260vh"><div class="ystick"><div class="wrap ygrid2">
-    <div class="yname-txt">
-      <span class="ykick mono">${Y.name.kicker}</span>
-      <h2 class="yname-h"><span class="yold">בת״י</span><span class="yarrow" aria-hidden="true">←</span><span class="ynew">את״י</span></h2>
-      ${Y.name.dates.map(([d,t])=>`<div class="ydate st-i"><b class="mono" dir="ltr">${d}</b><span>${t}</span></div>`).join('')}
-      <p class="yshift st-i">מאיגוד בלעדי <s>לבמאים.ות</s><br>לאיגוד של <em>מקצועות היצירה בתיאטרון</em></p>
-    </div>
-    <div class="yname-img"><img src="${IMG.yr_grid}" alt="קיר של לוגואים צבעוניים של את״י"></div>
-  </div></div></section>
-
-  <section class="ys yblue"><div class="wrap">
-    ${yrHead(Y.members.kicker, Y.members.title, Y.members.sub)}
-    <div class="ynums">${Y.members.nums.map(n=>yrNum(n[0],n[1],{dir:n[2]})).join('')}</div>
-    <p class="ynote yrv">${Y.members.note}</p>
-  </div></section>
-
-  <section class="ych ycoal" data-ch data-steps="${Y.coalition.demands.length}" style="--h:${150+Y.coalition.demands.length*30}vh"><div class="ystick"><div class="wrap ygrid2">
-    <div>
-      <span class="ykick mono">${Y.coalition.kicker}</span>
-      <h2>${Y.coalition.title}</h2>
-      <p class="ylead">${Y.coalition.lead}</p>
-      <div class="ymorph" aria-label="מ-0.15% ל-1% מתקציב המדינה"><span class="m-from mono" dir="ltr">0.15%</span><span class="m-to mono" dir="ltr">1%</span><small>מתקציב המדינה לתרבות</small></div>
-    </div>
-    <ol class="ydemands">${Y.coalition.demands.map(d=>`<li class="st-i">${d}</li>`).join('')}</ol>
-  </div></div></section>
-  <section class="ys yred"><div class="wrap">
-    <div class="ywins">${Y.coalition.wins.map((w,i)=>`<p class="yrv" style="--d:${i*90}ms">${w}</p>`).join('')}</div>
-  </div></section>
-
-  <section class="ych yagr" data-ch style="--h:320vh"><div class="ystick">
-    <div class="wrap">${yrHead(Y.agreements.kicker, Y.agreements.title)}</div>
-    <div class="ytrack-wrap"><div class="ytrack">
-      <div class="ycard ycard-big"><b class="mono" dir="ltr">40%–100%</b><span>${Y.agreements.raise}</span><small>${Y.agreements.covers}</small></div>
-      ${Y.agreements.signed.map(([m,n,h])=>`<a class="ycard" href="${h}"><span class="mono">${m}</span><b>${n}</b><small>הסדר חתום</small></a>`).join('')}
-      <div class="ycard ycard-next"><span class="mono">בדרך</span><b>${Y.agreements.next}</b><small>משא ומתן בשלבים מתקדמים</small></div>
-      <div class="ycard ycard-txt"><p>${Y.agreements.parallel}</p><a class="obtn" href="#agreements">להסדרים ותנאי עבודה</a></div>
-    </div></div>
-  </div></section>
-
-  <section class="ys"><div class="wrap">
-    ${yrHead(Y.admin.kicker, Y.admin.title, Y.admin.sub)}
-    <div class="ytiles">${Y.admin.items.map(([h,p],i)=>`<div class="ytile yrv" style="--d:${i*80}ms;--c:var(${['--c-forest','--c-blue','--c-brown','--c-olive'][i%4]})"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
-  </div></section>
-
-  <section class="ych ymodel" data-ch data-steps="4" style="--h:260vh"><div class="ystick"><div class="wrap">
-    <span class="ykick mono">${Y.model.kicker}</span>
-    <h2>${Y.model.title}</h2>
-    <div class="yprof">${Y.model.profs.map(([h,p,c])=>`<div style="--c:var(${c})"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
-    <p class="yq">איך אנחנו עובדים?</p>
-    <ol class="ysteps">${Y.model.steps.map((s,i)=>`<li class="st-i"><span class="mono">0${i+1}</span>${s}</li>`).join('')}</ol>
-    <p class="ynote2">${Y.model.playwrights}</p>
-  </div></div></section>
-
-  <section class="ys yink"><div class="wrap">
-    ${yrHead(Y.rights.kicker, Y.rights.title)}
-    ${twoCols(Y.rights.a, Y.rights.b)}
-  </div></section>
-
-  <section class="ys"><div class="wrap ygrid2 yenrich">
-    <div>${yrHead(Y.enrich.kicker, Y.enrich.title, Y.enrich.sub)}
-      <ul class="ylist yrv">${Y.enrich.items.map(x=>`<li>${x}</li>`).join('')}</ul>
-      <a class="obtn yrv" href="#events">לכל האירועים</a></div>
-    <div class="yposters" data-sp>${Y.enrich.posters.map((p,i)=>`<img src="${IMG[p]}" alt="" style="--i:${i}" loading="lazy">`).join('')}</div>
-  </div></section>
-
-  <section class="ys yolive"><div class="wrap">
-    ${yrHead(Y.community.kicker, Y.community.title)}
-    ${twoCols(Y.community.a, Y.community.b)}
-  </div></section>
-
-  <section class="ys"><div class="wrap">
-    ${yrHead(Y.next.kicker, Y.next.title)}
-    <div class="ytiles ytiles-3">${Y.next.items.map(([h,p],i)=>`<div class="ytile yline yrv" style="--d:${i*70}ms"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
-  </div></section>
-
-  <section class="ys ybien"><div class="wrap ygrid2">
-    <div>${yrHead(Y.biennale.kicker, Y.biennale.title, Y.biennale.sub)}
-      <div class="ynums ynums-col">${Y.biennale.nums.map(n=>yrNum(n[0],n[1],{dir:n[2]})).join('')}</div>
-      <a class="join-btn yrv" href="#n-call-biennale">לפרטים ולכרטיסים</a></div>
-    <a class="ybien-img yrv" href="#n-call-biennale" data-sp><img src="${IMG.biennale}" alt="כרזת הביאנלה הראשונה לעיצוב בתיאטרון" loading="lazy"></a>
-  </div></section>
-
-  <section class="ys"><div class="wrap">
-    ${yrHead('2027', 'הוועד המנהל והמנכ״לית', 'נבחרת את״י לשנה הקרובה.')}
-    <div class="yfaces">${BOARD.map((b,i)=>`<a class="yface yrv" href="#board" style="--d:${i*45}ms;--c:var(${b.c})"><img src="${IMG['p_'+b.id]}" alt="" loading="lazy"><b>${b.n}</b><small>${b.note||b.r}</small></a>`).join('')}</div>
-  </div></section>
-
-  <section class="ych yend" data-ch style="--h:200vh"><div class="ystick">
-    <div class="yshapes" aria-hidden="true">${yrShapes(18,31)}</div>
-    <div class="yend-in">
-      <span class="ykick mono">2027</span>
-      <p class="yend-he">נמשיך לבנות את האיגוד.<br>אנחנו יחד בזה.</p>
-      <p class="yend-ar" lang="ar" dir="rtl">سنواصل بناء النقابة.<br>نحن معًا في هذا المسعى.</p>
-      <div class="yend-cta"><a class="join-btn" href="#join">להצטרפות לאת״י</a><a class="ghost" href="#news">למה קורה באיגוד</a></div>
-    </div>
-  </div></section>
+  const S = (cls, inner, opt={}) => `<section class="ysl ${cls}"${opt.label?` aria-label="${opt.label}"`:''}>${opt.shapes?`<div class="yshapes" aria-hidden="true">${yrShapes(opt.shapes,opt.seed||3)}</div>`:''}<div class="yin">${inner}</div></section>`;
+  const K = t => `<span class="ykick mono a">${t}</span>`;
+  const col = (c,d0=2) => `<div class="ycol"><span class="yyear mono a" style="--d:${d0}">${c.y}</span>${c.items.map(([h,p],i)=>`<div class="yrow a" style="--d:${d0+1+i}"><h3>${h}</h3>${p?`<p>${p}</p>`:''}</div>`).join('')}</div>`;
+  const slides = [
+    S('y-ink yhero', `${K(Y.hero.kicker)}<h1 class="ybig" aria-label="2026">${'2026'.split('').map((c,i)=>`<span class="a a-drop" style="--d:${i}">${c}</span>`).join('')}</h1><p class="ysub a" style="--d:5">${Y.hero.title}</p><p class="ymeta mono a" style="--d:6">${Y.hero.meta}</p>`, {shapes:24, seed:7}),
+    S('y-paper yname', `<div class="ysplit"><div>${K(Y.name.kicker)}<h2 class="yname-h"><span class="yold a">בת״י</span><span class="ynew a a-scale" style="--d:3">את״י</span></h2>${Y.name.dates.map(([d,t],i)=>`<div class="ydate a" style="--d:${5+i*2}"><b class="mono" dir="ltr">${d}</b><span>${t}</span></div>`).join('')}<p class="yshift a" style="--d:9">מאיגוד בלעדי <s>לבמאים.ות</s><br>לאיגוד של <em>מקצועות היצירה בתיאטרון</em></p></div><div class="yname-img a a-spin" style="--d:2"><img src="${IMG.yr_grid}" alt="קיר של לוגואים צבעוניים של את״י"></div></div>`),
+    S('y-blue ycenter', `${K(Y.members.kicker)}<b class="yhuge mono ycount a a-scale" data-to="${Y.members.nums[0][0]}">${Y.members.nums[0][0]}</b><p class="ycap a" style="--d:3">${Y.members.nums[0][1]}</p>`, {shapes:10, seed:11}),
+    S('y-sky', `<h2 class="a">${Y.members.title}</h2><div class="ynums">${Y.members.nums.slice(1).map((n,i)=>`<div class="ynum a" style="--d:${2+i*2}"><b class="ycount mono" data-to="${n[0]}" dir="ltr">${n[0]}</b><span>${n[1]}</span></div>`).join('')}</div><p class="ynote a" style="--d:7">${Y.members.note}</p>`),
+    S('y-rose ycenter', `${K(Y.coalition.kicker)}<h2 class="a">${Y.coalition.title}</h2><div class="ymorph a" style="--d:2"><span class="m-from mono" dir="ltr">0.15%</span><span class="m-to mono" dir="ltr">1%</span></div><p class="ycap a" style="--d:4">הדרישה המרכזית: מ-0.15% ל-1% מתקציב המדינה לתרבות.</p>`),
+    S('y-rose2', `${K('הדרישות')}<p class="ylead a">${Y.coalition.lead}</p><ol class="ydemands">${Y.coalition.demands.map((d,i)=>`<li class="a a-side" style="--d:${2+i}">${d}</li>`).join('')}</ol>`),
+    S('y-red', `${K('ההישגים')}<div class="ywins">${Y.coalition.wins.map((w,i)=>`<p class="a" style="--d:${1+i*2}">${w}</p>`).join('')}</div>`, {shapes:8, seed:19}),
+    S('y-forest', `${K(Y.agreements.kicker)}<h2 class="a">${Y.agreements.title}</h2><div class="ycards">${Y.agreements.signed.map(([m,n,h],i)=>`<a class="ycard a a-flip" style="--d:${3+i*2}" href="${h}"><span class="mono">${m}</span><b>${n}</b><small>הסדר חתום</small></a>`).join('')}</div>`),
+    S('y-olive ycenter', `<b class="yhuge mono a a-scale" dir="ltr">40%–100%</b><p class="ycap a" style="--d:3">${Y.agreements.raise}</p><p class="ymeta a" style="--d:4">${Y.agreements.covers}</p>`, {shapes:9, seed:23}),
+    S('y-sky ycenter', `${K('בדרך')}<h2 class="a">${Y.agreements.next}</h2><p class="ycap a" style="--d:3">משא ומתן בשלבים מתקדמים.</p><p class="ymeta a" style="--d:5">${Y.agreements.parallel}</p><a class="obtn a" style="--d:6" href="#agreements">להסדרים ותנאי עבודה</a>`),
+    S('y-paper', `${K(Y.admin.kicker)}<h2 class="a">${Y.admin.title}</h2><div class="ytiles">${Y.admin.items.map(([h,p],i)=>`<div class="ytile a a-up" style="--d:${3+i};--c:var(${['--c-forest','--c-blue','--c-brown','--c-olive'][i%4]})"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`),
+    S('y-ink', `${K(Y.model.kicker)}<h2 class="a">${Y.model.title}</h2><div class="yprof">${Y.model.profs.map(([h,p,c],i)=>`<div class="a a-up" style="--d:${3+i*2};--c:var(${c})"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`, {shapes:8, seed:5}),
+    S('y-ink2', `<h2 class="a">איך אנחנו עובדים?</h2><ol class="ysteps">${Y.model.steps.map((s,i)=>`<li class="a a-up" style="--d:${2+i*2}"><span class="mono">0${i+1}</span>${s}</li>`).join('')}</ol><p class="ynote2 a" style="--d:11">${Y.model.playwrights}</p>`),
+    S('y-paper', `${K(Y.rights.kicker)}<h2 class="a">${Y.rights.title}</h2><div class="ytwo">${col(Y.rights.a)}${col(Y.rights.b,4)}</div>`),
+    S('y-brown', `<div class="ysplit"><div>${K(Y.enrich.kicker)}<h2 class="a">${Y.enrich.title}</h2><ul class="ylist">${Y.enrich.items.map((x,i)=>`<li class="a" style="--d:${3+i}">${x}</li>`).join('')}</ul></div><div class="yposters">${Y.enrich.posters.map((p,i)=>`<img class="a a-deal" src="${IMG[p]}" alt="" style="--i:${i};--d:${2+i*2}">`).join('')}</div></div>`),
+    S('y-olive', `${K(Y.community.kicker)}<h2 class="a">${Y.community.title}</h2><div class="ytwo">${col(Y.community.a)}${col(Y.community.b,5)}</div>`),
+    S('y-paper', `${K(Y.next.kicker)}<h2 class="a">${Y.next.title}</h2><div class="ytiles">${Y.next.items.map(([h,p],i)=>`<div class="ytile yline a a-up" style="--d:${3+i}"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`),
+    S('y-black', `<div class="ysplit"><div>${K(Y.biennale.kicker)}<h2 class="a">${Y.biennale.title}</h2><div class="ynums ynums-col">${Y.biennale.nums.map((n,i)=>`<div class="ynum a" style="--d:${3+i*2}"><b class="ycount mono" data-to="${n[0]}"${n[2]?` dir="${n[2]}"`:''}>${n[0]}</b><span>${n[1]}</span></div>`).join('')}</div><a class="join-btn a" style="--d:9" href="#n-call-biennale">לפרטים ולכרטיסים</a></div><a class="ybien-img a a-spin" style="--d:2" href="#n-call-biennale"><img src="${IMG.biennale}" alt="כרזת הביאנלה הראשונה לעיצוב בתיאטרון"></a></div>`),
+    S('y-paper', `${K('2027')}<h2 class="a">הוועד המנהל והמנכ״לית</h2><div class="yfaces">${BOARD.map((b,i)=>`<a class="yface a a-pop" href="#board" style="--d:${2+i*.6};--c:var(${b.c})"><img src="${IMG['p_'+b.id]}" alt=""><b>${b.n}</b><small>${b.note||b.r}</small></a>`).join('')}</div>`),
+    S('y-ink yend ycenter', `${K('2027')}<p class="yend-he a">נמשיך לבנות את האיגוד.<br>אנחנו יחד בזה.</p><p class="yend-ar a" style="--d:3" lang="ar" dir="rtl">سنواصل بناء النقابة.<br>نحن معًا في هذا المسعى.</p><div class="yend-cta a" style="--d:5"><a class="join-btn" href="#join">להצטרפות לאת״י</a><a class="ghost" href="#news">למה קורה באיגוד</a></div>`, {shapes:16, seed:31})
+  ];
+  return `<article class="yr26" id="yr26" aria-label="סיכום שנה 2026">
+  <div class="ybar" aria-hidden="true">${slides.map(()=>'<i></i>').join('')}</div>
+  <a class="yclose" href="#news" aria-label="סגירה וחזרה למה קורה באיגוד">✕</a>
+  <div class="ynav" aria-hidden="true"><button class="yprev" type="button" tabindex="-1">↑</button><button class="ynext" type="button" tabindex="-1">↓</button></div>
+  ${slides.join('\n')}
 </article>`;
 }
 
@@ -802,30 +721,27 @@ let yrCleanup = null;
 function initYear(){
   if(yrCleanup) yrCleanup();
   const root = document.getElementById('yr26'); if(!root) return;
-  const still = reduceMotion;
-  root.classList.toggle('ystill', still);
-  const chs=[...root.querySelectorAll('[data-ch]')], sps=[...root.querySelectorAll('[data-sp]')];
+  document.documentElement.classList.add('ysnap'); document.body.classList.add('yr-mode');
+  const still = reduceMotion; root.classList.toggle('ystill', still);
+  const sl=[...root.querySelectorAll('.ysl')], bars=[...root.querySelectorAll('.ybar i')];
   const counted=new WeakSet();
   const count = el => { if(counted.has(el)) return; counted.add(el);
     const raw=el.dataset.to, m=raw.match(/^([^\d]*)([\d.,]+)(.*)$/); if(!m||still) return;
-    const end=parseFloat(m[2].replace(/,/g,'')), dec=(m[2].split('.')[1]||'').length, t0=performance.now(), dur=1300;
-    const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=m[1]+(end*e).toFixed(dec)+m[3]; if(k<1) requestAnimationFrame(step); else el.textContent=raw; };
+    const end=parseFloat(m[2].replace(/,/g,'')), dec=(m[2].split('.')[1]||'').length, t0=performance.now()+350, dur=1400;
+    el.textContent=m[1]+(0).toFixed(dec)+m[3];
+    const step=t=>{ const k=Math.max(0,Math.min(1,(t-t0)/dur)), e=1-Math.pow(1-k,3); el.textContent=m[1]+(end*e).toFixed(dec)+m[3]; if(k<1) requestAnimationFrame(step); else el.textContent=raw; };
     requestAnimationFrame(step); };
-  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); e.target.querySelectorAll('.ycount').forEach(count); if(e.target.classList.contains('ycount')) count(e.target); io.unobserve(e.target); } }),{threshold:.18, rootMargin:'0px 0px -8% 0px'});
-  root.querySelectorAll('.yrv,.ynum').forEach(el=>io.observe(el));
-  let raf=0;
-  const frame = () => { raf=0; const vh=innerHeight;
-    chs.forEach(c=>{ const r=c.getBoundingClientRect(); if(r.bottom<-vh||r.top>vh*1.5) return;
-      const q=still?1:Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-vh))); c.style.setProperty('--q',q.toFixed(4));
-      const n=+c.dataset.steps; if(n){ const s=still?n-1:Math.min(n-1,Math.floor(q*(n+.6))-0); c.querySelectorAll('.st-i').forEach((el,i)=>el.classList.toggle('on',i<=s)); }
-      if(c.classList.contains('yagr')){ const t=c.querySelector('.ytrack'), w=c.querySelector('.ytrack-wrap'); const over=Math.max(0,t.scrollWidth-w.clientWidth); t.style.transform=`translateX(${(still?0:q*over).toFixed(1)}px)`; }
-    });
-    sps.forEach(el=>{ const r=el.getBoundingClientRect(); const p=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height))); el.style.setProperty('--p',(still?.5:p).toFixed(4)); });
-  };
-  const onScroll = () => { if(!raf) raf=requestAnimationFrame(frame); };
-  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll);
-  frame();
-  yrCleanup = () => { removeEventListener('scroll',onScroll); removeEventListener('resize',onScroll); io.disconnect(); if(raf) cancelAnimationFrame(raf); yrCleanup=null; };
+  let cur=0;
+  const setCur = i => { cur=i; bars.forEach((b,j)=>{ b.classList.toggle('ypast',j<i); b.classList.toggle('ynow',j===i); }); };
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const s=e.target, i=sl.indexOf(s); s.classList.add('act'); setCur(i);
+      s.querySelectorAll('.ycount').forEach(count); const mo=s.querySelector('.ymorph'); if(mo) setTimeout(()=>mo.classList.add('go'), still?0:1300); } }),{threshold:.55});
+  sl.forEach(s=>io.observe(s));
+  const goTo = i => { i=Math.max(0,Math.min(sl.length-1,i)); sl[i].scrollIntoView({behavior: still?'auto':'smooth'}); };
+  const prev=root.querySelector('.yprev'), next=root.querySelector('.ynext');
+  const onPrev=()=>goTo(cur-1), onNext=()=>goTo(cur+1);
+  prev.addEventListener('click',onPrev); next.addEventListener('click',onNext);
+  if(still) sl.forEach(s=>{ s.classList.add('act'); const mo=s.querySelector('.ymorph'); if(mo) mo.classList.add('go'); });
+  yrCleanup = () => { io.disconnect(); document.documentElement.classList.remove('ysnap'); document.body.classList.remove('yr-mode'); yrCleanup=null; };
 }
 
 /* ---- real-path routing (SEO): '#key' links are rewritten to clean paths ---- */

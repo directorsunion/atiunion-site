@@ -50,7 +50,7 @@ const w0 = first.dom.window;
 const keys = w0.eval(`['home',
   ...Object.keys(PAGES).filter(k=>!['home','news','calls','events','newsletter','members'].includes(k)),
   ...Object.keys(FEEDK),
-  ...ITEMS.map(i=>'n-'+i.id)]`);
+  ...ITEMS.filter(i=>!i.nl).map(i=>'n-'+i.id)]`);
 const routes = [...new Set(keys)].map(k => ({ key: k, path: w0.pathFor(k) }));
 first.dom.window.close();
 

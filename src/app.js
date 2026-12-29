@@ -107,6 +107,7 @@ NEWSLETTERS.forEach(x=>{ const m=String(MI[x.month]).padStart(2,'0');
 const DAYS=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
 const fmtD = iso => iso.split('-').reverse().join('.');
 const evDate = v => v.dateLabel || fmtD(v.date);
+const itemHref = it => it.nl ? `href="${it.nl.url}" target="_blank" rel="noopener"` : `href="#n-${it.id}"`;
 const picOf = (it, lazy) => it.nl || !(it.ev&&it.ev.poster) && !it.img ? media(it) : `<img src="${IMG[(it.ev&&it.ev.poster)||it.img]}" alt=""${lazy?' loading="lazy"':''}>`;
 ITEMS.push(...EXTRA_ITEMS);
 ITEMS.forEach(it=>{ if(OVR[it.id]) Object.assign(it, OVR[it.id]); });
@@ -131,7 +132,7 @@ function badge(it){
 function itemExcerpt(it){ const src = it.lede || (it.body||[]).find(b=>typeof b==='string'); if(!src) return ''; const t=plain(src); return t.length>175 ? t.slice(0,t.lastIndexOf(' ',170))+'…' : t; }
 function itemCard(it, feat){
   const ex=itemExcerpt(it);
-  return `<a class="ncard${feat?' feat':''}" href="#n-${it.id}">${media(it)}<div class="nmeta">${it.tags.map(tagStrip).join('')}${it.show?`<span class="mono">${it.show}</span>`:''}${badge(it)}</div><h3>${it.title}</h3>${ex?`<p>${ex}</p>`:''}<span class="more">להמשך קריאה</span></a>`;
+  return `<a class="ncard${feat?' feat':''}" ${itemHref(it)}>${media(it)}<div class="nmeta">${it.tags.map(tagStrip).join('')}${it.show?`<span class="mono">${it.show}</span>`:''}${badge(it)}</div><h3>${it.title}</h3>${ex?`<p>${ex}</p>`:''}<span class="more">להמשך קריאה</span></a>`;
 }
 function itemDetail(n){
   const tagsTxt=n.tags.map(t=>TAGS[t].l).join(', '), isCall=!!n.deadline, open=isCall && new Date(n.deadline)>=today;
@@ -234,7 +235,7 @@ function rowArch(it){
   const v=it.ev, date = v ? evDate(v) : (it.show||'');
   const lab = v ? v.who : it.nl ? 'העדכון החודשי של את״י' : it.kicker || it.tags.map(t=>TAGS[t].l).join(', ');
   const pic = picOf(it, true);
-  return `<a class="eva" href="#n-${it.id}"><h3 class="evt">${it.title}</h3><div class="evrow"><span>${lab}</span><span class="d">${date}</span></div><div class="evimg">${pic}</div></a>`;
+  return `<a class="eva" ${itemHref(it)}><h3 class="evt">${it.title}</h3><div class="evrow"><span>${lab}</span><span class="d">${date}</span></div><div class="evimg">${pic}</div></a>`;
 }
 function feedPage(){
   const f=feedFilter, H=FEEDHEAD[f]||FEEDHEAD[''], ok=it=>!f||it.tags.includes(f);
@@ -291,7 +292,7 @@ function compHTML(){
 
 /* ---------- home: what's going on + achievements ---------- */
 // עריכה: מזהי עדכונים שיופיעו ראשונים ב״מה קורה באיגוד?״, לפי הסדר. אחריהם: אירועים קרובים, ואז העדכונים האחרונים.
-const HOME_PIN = [];
+const HOME_PIN = ['summary-2026'];
 let homeFilter='';
 function homeItems(f){
   const ok = it => !it.tags.includes('calls') && (!f || it.tags.includes(f));
@@ -314,7 +315,7 @@ function buildIndex(){
   const idx=[];
   [['about','האיגוד'],['services','שירותים'],['agreements','הסדרים ותנאי עבודה'],['join','הצטרפות']].forEach(([k,l])=>idx.push({t:l, h:'#'+k, k:'עמוד באתר', x:plain(PAGES[k]())}));
   FAQ.forEach(g=>g.qs.forEach(q=>idx.push({t:q[0], h:'#faq', k:'שאלות נפוצות', x:plain(q[1].join(' '))})));
-  ITEMS.forEach(it=>idx.push({t:it.title, h:'#n-'+it.id, k:it.tags.map(t=>TAGS[t].l).join(', ')+(it.show?', '+it.show:''), x:plain([it.kicker||'', it.lede||'', ...(it.body||[]).flat(), it.meta||''].join(' '))}));
+  ITEMS.forEach(it=>idx.push({t:it.title, h:it.nl?it.nl.url:'#n-'+it.id, k:it.tags.map(t=>TAGS[t].l).join(', ')+(it.show?', '+it.show:''), x:plain([it.kicker||'', it.lede||'', ...(it.body||[]).flat(), it.meta||''].join(' '))}));
   return idx;
 }
 const escH = t => t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -406,9 +407,9 @@ PAGES.about = () => `${pageHead('about','האיגוד','את״י הוא האיג
   </div></section>
 
   <section class="blk anchor" id="board"><div class="wrap">
-    <div class="blk-head"><h2>הוועד המנהל 2026-27</h2></div>
+    <div class="blk-head"><h2>הוועד המנהל 2027</h2></div>
     <p class="measure">הוועד המנהל נבחר כדי לייצג את חברות וחברי האיגוד, לקדם את מטרותיו ולהוביל את פעילותו המקצועית והציבורית. חברות וחברי הוועד מגיעים מתחומי יצירה שונים, ועבודתו נעשית מתוך מחויבות לשקיפות, לאחריות משותפת ולייצוג המגוון הקיים בקהילת התיאטרון.</p>
-    <div class="bgrid">${BOARD.map(b=>`<figure class="bcard" style="--c:var(${b.c})"><div class="bph"><img src="${IMG['p_'+b.id]}" alt="${b.n}" loading="lazy"></div><figcaption><b>${b.n}</b>${b.r?`<small>${b.r}</small>`:''}</figcaption></figure>`).join('')}</div>
+    ${BOARD_GROUPS.map(([g,label])=>`<div class="bgroup"><h3 class="bgh">${label}</h3><div class="bgrid">${BOARD.filter(b=>b.g===g).map(b=>`<figure class="bcard" style="--c:var(${b.c})"><div class="bph"><img src="${IMG['p_'+b.id]}" alt="${b.n}" loading="lazy"></div><figcaption><b>${b.n}</b>${b.r?`<small>${b.r}</small>`:''}${b.note?`<small class="bnote">${b.note}</small>`:''}</figcaption></figure>`).join('')}</div></div>`).join('')}
   </div></section>
   ${joinBand()}`;
 
@@ -549,7 +550,7 @@ PAGES.calls = () => `${pageHead('calls','קולות קוראים','הזדמנו�
   <section class="blk"><div class="wrap"><p class="measure">קולות קוראים חדשים מתפרסמים כאן, בקבוצת העדכונים בוואטסאפ ובניוזלטר החודשי. <a href="#newsletter">לארכיון הניוזלטרים</a></p></div></section>`;
 
 const NLC = ['--yellow','--pink','--blue','--green','--red','--wine'];
-const nlForm = id => `<div class="nlbox"><form class="nl-sign" novalidate><div class="field" style="flex:1;min-width:240px"><label for="nl-${id}">כתובת מייל</label><input type="email" id="nl-${id}" dir="ltr" autocomplete="email"><div class="err"></div></div><div aria-hidden="true" style="position:absolute;left:-5000px"><input type="text" name="hp" tabindex="-1" value=""></div><button class="join-btn" type="submit">הרשמה</button></form><p class="gal-note" role="status">פעם בחודש. אפשר להסיר את ההרשמה בכל עת, בקישור שבתחתית כל גיליון.</p></div>`;
+const nlForm = id => `<div class="nlbox"><form class="nl-sign" novalidate><div class="field" style="flex:1;min-width:240px"><label for="nl-${id}">כתובת מייל</label><input type="email" id="nl-${id}" dir="ltr" autocomplete="email"><div class="err"></div></div><div aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"><input type="text" name="hp" tabindex="-1" autocomplete="off" value=""></div><button class="join-btn" type="submit">הרשמה</button></form><p class="gal-note" role="status">פעם בחודש. אפשר להסיר את ההרשמה בכל עת, בקישור שבתחתית כל גיליון.</p></div>`;
 PAGES.newsletter = () => `${pageHead('newsletter','ניוזלטר','העדכון החודשי של את״י: מאבקים, הישגים, אירועים וקולות קוראים.')}
   <section class="nl-top"><div class="wrap cols"><div><h2 style="font-size:clamp(28px,3vw,40px)">הרשמה לניוזלטר</h2><p style="margin:8px 0 0">פעם בחודש, ישר למייל.</p></div>${nlForm('a')}</div></section>
   <section class="blk"><div class="wrap">
@@ -670,6 +671,163 @@ function barify(){
   });
 }
 
+/* ==========================================================
+   סיכום שנה 2026 ותוכנית 2027: עמוד גלילה מיוחד (/news/summary-2026/)
+   התוכן נמצא ב-YEAR26 ב-content.js
+   ========================================================== */
+const yrShapes = (n, seed) => { const C=['--c-red','--c-blue','--c-olive','--c-brown','--c-mag','--c-sky','--c-forest'], K=['c','s','t','c','s'];
+  let r=seed; const rnd=()=>{ r=(r*9301+49297)%233280; return r/233280; };
+  return Array.from({length:n},(_,i)=>{ const k=K[i%K.length], sz=18+Math.round(rnd()*46);
+    return `<i class="ysh ysh-${k}" style="--x:${Math.round(rnd()*94)}%;--y:${Math.round(rnd()*90)}%;--s:${sz}px;--c:var(${C[i%C.length]});--v:${(rnd()*2-1).toFixed(2)};--r:${Math.round(rnd()*360)}deg"></i>`; }).join(''); };
+const yrNum = (v, lab, opt={}) => `<div class="ynum ${opt.cls||''}"><b class="ycount" data-to="${v}"${opt.dir?` dir="${opt.dir}"`:''}>${v}</b><span>${lab}</span></div>`;
+const yrHead = (k, t, s) => `<header class="yhd yrv"><span class="ykick mono">${k}</span><h2>${t}</h2>${s?`<p>${s}</p>`:''}</header>`;
+
+function yearPage(){
+  const Y = YEAR26;
+  const twoCols = (a,b) => `<div class="ytwo">${[a,b].map(c=>`<div class="ycol yrv"><span class="yyear mono">${c.y}</span>${c.items.map(([h,p])=>`<div class="yrow"><h3>${h}</h3>${p?`<p>${p}</p>`:''}</div>`).join('')}</div>`).join('')}</div>`;
+  return `<article class="yr26" id="yr26">
+
+  <section class="ych yhero" data-ch style="--h:190vh"><div class="ystick">
+    <div class="yshapes" aria-hidden="true">${yrShapes(26,7)}</div>
+    <div class="yhero-in">
+      <p class="ykick mono">${Y.hero.kicker}</p>
+      <h1 class="ybig" aria-label="2026"><span>2</span><span>0</span><span>2</span><span>6</span></h1>
+      <p class="ysub">${Y.hero.title}</p>
+      <p class="ymeta mono">${Y.hero.meta}</p>
+    </div>
+    <div class="yhint mono" aria-hidden="true">גללו</div>
+    <div class="yiris" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="ych yname" data-ch data-steps="3" style="--h:260vh"><div class="ystick"><div class="wrap ygrid2">
+    <div class="yname-txt">
+      <span class="ykick mono">${Y.name.kicker}</span>
+      <h2 class="yname-h"><span class="yold">בת״י</span><span class="yarrow" aria-hidden="true">←</span><span class="ynew">את״י</span></h2>
+      ${Y.name.dates.map(([d,t])=>`<div class="ydate st-i"><b class="mono" dir="ltr">${d}</b><span>${t}</span></div>`).join('')}
+      <p class="yshift st-i">מאיגוד בלעדי <s>לבמאים.ות</s><br>לאיגוד של <em>מקצועות היצירה בתיאטרון</em></p>
+    </div>
+    <div class="yname-img"><img src="${IMG.yr_grid}" alt="קיר של לוגואים צבעוניים של את״י"></div>
+  </div></div></section>
+
+  <section class="ys yblue"><div class="wrap">
+    ${yrHead(Y.members.kicker, Y.members.title, Y.members.sub)}
+    <div class="ynums">${Y.members.nums.map(n=>yrNum(n[0],n[1],{dir:n[2]})).join('')}</div>
+    <p class="ynote yrv">${Y.members.note}</p>
+  </div></section>
+
+  <section class="ych ycoal" data-ch data-steps="${Y.coalition.demands.length}" style="--h:${150+Y.coalition.demands.length*30}vh"><div class="ystick"><div class="wrap ygrid2">
+    <div>
+      <span class="ykick mono">${Y.coalition.kicker}</span>
+      <h2>${Y.coalition.title}</h2>
+      <p class="ylead">${Y.coalition.lead}</p>
+      <div class="ymorph" aria-label="מ-0.15% ל-1% מתקציב המדינה"><span class="m-from mono" dir="ltr">0.15%</span><span class="m-to mono" dir="ltr">1%</span><small>מתקציב המדינה לתרבות</small></div>
+    </div>
+    <ol class="ydemands">${Y.coalition.demands.map(d=>`<li class="st-i">${d}</li>`).join('')}</ol>
+  </div></div></section>
+  <section class="ys yred"><div class="wrap">
+    <div class="ywins">${Y.coalition.wins.map((w,i)=>`<p class="yrv" style="--d:${i*90}ms">${w}</p>`).join('')}</div>
+  </div></section>
+
+  <section class="ych yagr" data-ch style="--h:320vh"><div class="ystick">
+    <div class="wrap">${yrHead(Y.agreements.kicker, Y.agreements.title)}</div>
+    <div class="ytrack-wrap"><div class="ytrack">
+      <div class="ycard ycard-big"><b class="mono" dir="ltr">40%–100%</b><span>${Y.agreements.raise}</span><small>${Y.agreements.covers}</small></div>
+      ${Y.agreements.signed.map(([m,n,h])=>`<a class="ycard" href="${h}"><span class="mono">${m}</span><b>${n}</b><small>הסדר חתום</small></a>`).join('')}
+      <div class="ycard ycard-next"><span class="mono">בדרך</span><b>${Y.agreements.next}</b><small>משא ומתן בשלבים מתקדמים</small></div>
+      <div class="ycard ycard-txt"><p>${Y.agreements.parallel}</p><a class="obtn" href="#agreements">להסדרים ותנאי עבודה</a></div>
+    </div></div>
+  </div></section>
+
+  <section class="ys"><div class="wrap">
+    ${yrHead(Y.admin.kicker, Y.admin.title, Y.admin.sub)}
+    <div class="ytiles">${Y.admin.items.map(([h,p],i)=>`<div class="ytile yrv" style="--d:${i*80}ms;--c:var(${['--c-forest','--c-blue','--c-brown','--c-olive'][i%4]})"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+  </div></section>
+
+  <section class="ych ymodel" data-ch data-steps="4" style="--h:260vh"><div class="ystick"><div class="wrap">
+    <span class="ykick mono">${Y.model.kicker}</span>
+    <h2>${Y.model.title}</h2>
+    <div class="yprof">${Y.model.profs.map(([h,p,c])=>`<div style="--c:var(${c})"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+    <p class="yq">איך אנחנו עובדים?</p>
+    <ol class="ysteps">${Y.model.steps.map((s,i)=>`<li class="st-i"><span class="mono">0${i+1}</span>${s}</li>`).join('')}</ol>
+    <p class="ynote2">${Y.model.playwrights}</p>
+  </div></div></section>
+
+  <section class="ys yink"><div class="wrap">
+    ${yrHead(Y.rights.kicker, Y.rights.title)}
+    ${twoCols(Y.rights.a, Y.rights.b)}
+  </div></section>
+
+  <section class="ys"><div class="wrap ygrid2 yenrich">
+    <div>${yrHead(Y.enrich.kicker, Y.enrich.title, Y.enrich.sub)}
+      <ul class="ylist yrv">${Y.enrich.items.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <a class="obtn yrv" href="#events">לכל האירועים</a></div>
+    <div class="yposters" data-sp>${Y.enrich.posters.map((p,i)=>`<img src="${IMG[p]}" alt="" style="--i:${i}" loading="lazy">`).join('')}</div>
+  </div></section>
+
+  <section class="ys yolive"><div class="wrap">
+    ${yrHead(Y.community.kicker, Y.community.title)}
+    ${twoCols(Y.community.a, Y.community.b)}
+  </div></section>
+
+  <section class="ys"><div class="wrap">
+    ${yrHead(Y.next.kicker, Y.next.title)}
+    <div class="ytiles ytiles-3">${Y.next.items.map(([h,p],i)=>`<div class="ytile yline yrv" style="--d:${i*70}ms"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+  </div></section>
+
+  <section class="ys ybien"><div class="wrap ygrid2">
+    <div>${yrHead(Y.biennale.kicker, Y.biennale.title, Y.biennale.sub)}
+      <div class="ynums ynums-col">${Y.biennale.nums.map(n=>yrNum(n[0],n[1],{dir:n[2]})).join('')}</div>
+      <a class="join-btn yrv" href="#n-call-biennale">לפרטים ולכרטיסים</a></div>
+    <a class="ybien-img yrv" href="#n-call-biennale" data-sp><img src="${IMG.biennale}" alt="כרזת הביאנלה הראשונה לעיצוב בתיאטרון" loading="lazy"></a>
+  </div></section>
+
+  <section class="ys"><div class="wrap">
+    ${yrHead('2027', 'הוועד המנהל והמנכ״לית', 'נבחרת את״י לשנה הקרובה.')}
+    <div class="yfaces">${BOARD.map((b,i)=>`<a class="yface yrv" href="#board" style="--d:${i*45}ms;--c:var(${b.c})"><img src="${IMG['p_'+b.id]}" alt="" loading="lazy"><b>${b.n}</b><small>${b.note||b.r}</small></a>`).join('')}</div>
+  </div></section>
+
+  <section class="ych yend" data-ch style="--h:200vh"><div class="ystick">
+    <div class="yshapes" aria-hidden="true">${yrShapes(18,31)}</div>
+    <div class="yend-in">
+      <span class="ykick mono">2027</span>
+      <p class="yend-he">נמשיך לבנות את האיגוד.<br>אנחנו יחד בזה.</p>
+      <p class="yend-ar" lang="ar" dir="rtl">سنواصل بناء النقابة.<br>نحن معًا في هذا المسعى.</p>
+      <div class="yend-cta"><a class="join-btn" href="#join">להצטרפות לאת״י</a><a class="ghost" href="#news">למה קורה באיגוד</a></div>
+    </div>
+  </div></section>
+</article>`;
+}
+
+let yrCleanup = null;
+function initYear(){
+  if(yrCleanup) yrCleanup();
+  const root = document.getElementById('yr26'); if(!root) return;
+  const still = reduceMotion;
+  root.classList.toggle('ystill', still);
+  const chs=[...root.querySelectorAll('[data-ch]')], sps=[...root.querySelectorAll('[data-sp]')];
+  const counted=new WeakSet();
+  const count = el => { if(counted.has(el)) return; counted.add(el);
+    const raw=el.dataset.to, m=raw.match(/^([^\d]*)([\d.,]+)(.*)$/); if(!m||still) return;
+    const end=parseFloat(m[2].replace(/,/g,'')), dec=(m[2].split('.')[1]||'').length, t0=performance.now(), dur=1300;
+    const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=m[1]+(end*e).toFixed(dec)+m[3]; if(k<1) requestAnimationFrame(step); else el.textContent=raw; };
+    requestAnimationFrame(step); };
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); e.target.querySelectorAll('.ycount').forEach(count); if(e.target.classList.contains('ycount')) count(e.target); io.unobserve(e.target); } }),{threshold:.18, rootMargin:'0px 0px -8% 0px'});
+  root.querySelectorAll('.yrv,.ynum').forEach(el=>io.observe(el));
+  let raf=0;
+  const frame = () => { raf=0; const vh=innerHeight;
+    chs.forEach(c=>{ const r=c.getBoundingClientRect(); if(r.bottom<-vh||r.top>vh*1.5) return;
+      const q=still?1:Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-vh))); c.style.setProperty('--q',q.toFixed(4));
+      const n=+c.dataset.steps; if(n){ const s=still?n-1:Math.min(n-1,Math.floor(q*(n+.6))-0); c.querySelectorAll('.st-i').forEach((el,i)=>el.classList.toggle('on',i<=s)); }
+      if(c.classList.contains('yagr')){ const t=c.querySelector('.ytrack'), w=c.querySelector('.ytrack-wrap'); const over=Math.max(0,t.scrollWidth-w.clientWidth); t.style.transform=`translateX(${(still?0:q*over).toFixed(1)}px)`; }
+    });
+    sps.forEach(el=>{ const r=el.getBoundingClientRect(); const p=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height))); el.style.setProperty('--p',(still?.5:p).toFixed(4)); });
+  };
+  const onScroll = () => { if(!raf) raf=requestAnimationFrame(frame); };
+  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll);
+  frame();
+  yrCleanup = () => { removeEventListener('scroll',onScroll); removeEventListener('resize',onScroll); io.disconnect(); if(raf) cancelAnimationFrame(raf); yrCleanup=null; };
+}
+
 /* ---- real-path routing (SEO): '#key' links are rewritten to clean paths ---- */
 let PAGEDESC='';
 const SITE='https://atiunion.org.il';
@@ -735,7 +893,7 @@ function render(){
   PAGEDESC='';
   let html, active=key, title='', anchor='';
   if(key.startsWith('m-') && BYSLUG[key.slice(2)]){ const m=BYSLUG[key.slice(2)]; html=memberPage(m); active='members'; title=m.name; }
-  else if(key.startsWith('n-') && ITEMSBY[key.slice(2)]){ const n=ITEMSBY[key.slice(2)]; html=itemPage(n); active='news'; title=n.title; }
+  else if(key.startsWith('n-') && ITEMSBY[key.slice(2)]){ const n=ITEMSBY[key.slice(2)]; html=n.special==='year'?yearPage():itemPage(n); active='news'; title=n.title; }
   else if(key in FEEDK){ feedFilter=FEEDK[key]; html=feedPage(); active='news'; const fh=FEEDHEAD[feedFilter]; const lab={calls:'קולות קוראים',policy:'מדיניות תרבות',arrangements:'הסדרים ותנאי עבודה',union:'עדכוני האיגוד'}[feedFilter]; title = lab ? lab+' | מה קורה באיגוד' : fh[0]; PAGEDESC=fh[1]; }
   else if(ABOUT_SECS.some(a=>a[0]===key)){ html=PAGES.about(); active='about'; title='האיגוד'; anchor=key; }
   else if(PAGES[key]){ html=PAGES[key](); title = key==='home' ? '' : (SEC[key]?.label||''); }
@@ -758,6 +916,8 @@ function render(){
   if(key==='join') bindJoin();
   if(active==='news' && $('#feed')) drawFeed();
   if(document.querySelector('.nl-sign')) bindNl();
+  if(yrCleanup) yrCleanup();
+  if(document.getElementById('yr26')) initYear();
   if(active==='about') watchSubnav();
   currentKey = key;
   if(anchor){ const el=document.getElementById(anchor); requestAnimationFrame(()=>el&&el.scrollIntoView()); } else window.scrollTo(0,0);

@@ -746,6 +746,22 @@ function initYear(){
   yrCleanup = () => { io.disconnect(); document.documentElement.classList.remove('ysnap'); document.body.classList.remove('yr-mode'); yrCleanup=null; };
 }
 
+/* ---- animated biennale poster: rotating circles behind the poster text ---- */
+const BIEN_RINGS = [
+  {c:'240,222,40', o:.55, x:330, y:340, r:[720,600,480,360,240]},
+  {c:'214,118,50', o:.4, x:520, y:1300, r:[880,740,600,460,320,180]},
+  {c:'236,82,110', o:.36, x:1010, y:950, r:[760,630,500,370,240]}];
+function bienPoster(){
+  const rings = BIEN_RINGS.map((g,gi)=>`<g class="bg-g">${g.r.map((r,i)=>{ const d=(i%2?-1:1)*(gi%2?-1:1), off=90+i*38, dur=11+i*3+gi*2.5;
+    return `<circle cx="${g.x}" cy="${g.y}" r="${r}" fill="rgba(${g.c},${g.o})" style="transform-origin:${g.x+off}px ${g.y+off*.4}px;animation-duration:${dur}s;animation-direction:${d>0?'normal':'reverse'}"/>`; }).join('')}</g>`).join('');
+  return `<div class="bpost" role="img" aria-label="כרזת הביאנלה הראשונה לעיצוב בתיאטרון, 14 בינואר 2027"><svg viewBox="0 0 1280 1600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1280" height="1600" fill="#F6F1E6"/>${rings}</svg><img src="/img/bien_overlay.webp" alt=""><div class="btk" aria-hidden="true"><i></i></div></div>`;
+}
+function animateBien(root){
+  (root||document).querySelectorAll('main img[src$="/img/biennale.jpg"]').forEach(img=>{
+    if(img.closest('.evgal,.poster-btn,dialog,.bpost')) return;
+    const t=document.createElement('div'); t.innerHTML=bienPoster(); img.replaceWith(t.firstChild); });
+}
+
 /* ---- real-path routing (SEO): '#key' links are rewritten to clean paths ---- */
 let PAGEDESC='';
 const SITE='https://atiunion.org.il';
@@ -780,7 +796,7 @@ function go(target,replace){
   if(p===location.pathname+location.hash) { render(); return; }
   history[replace?'replaceState':'pushState'](null,'',p); render();
 }
-new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='attributes'){ const a=m.target; if(a.tagName==='A'&&/^#./.test(a.getAttribute('href')||'')) fixLinks(a.parentNode||document);} else m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.matches('a[href^="#"]')) fixLinks(n.parentNode); else fixLinks(n);} }); } })
+new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='attributes'){ const a=m.target; if(a.tagName==='A'&&/^#./.test(a.getAttribute('href')||'')) fixLinks(a.parentNode||document);} else m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.matches('a[href^="#"]')) fixLinks(n.parentNode); else fixLinks(n); if(typeof animateBien==='function' && (n.matches('img[src$="/img/biennale.jpg"]')||n.querySelector('img[src$="/img/biennale.jpg"]'))) animateBien(n.parentNode||document);} }); } })
   .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
 document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
@@ -834,6 +850,7 @@ function render(){
   if(key==='join') bindJoin();
   if(active==='news' && $('#feed')) drawFeed();
   if(document.querySelector('.nl-sign')) bindNl();
+  animateBien();
   if(yrCleanup) yrCleanup();
   if(document.getElementById('yr26')) initYear();
   if(active==='about') watchSubnav();

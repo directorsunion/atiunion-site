@@ -805,3 +805,17 @@ a.ycard:hover{border-radius:28px}
 .yadv img{width:clamp(44px,7vh,64px);aspect-ratio:1;object-fit:cover;filter:grayscale(1)}
 .yadv small{display:block;font-weight:700;color:var(--c-blue);font-size:clamp(12px,1.8vh,15px)}
 .yadv b{font-family:var(--display);font-weight:400;font-size:clamp(17px,2.4vh,22px)}
+
+/* animated biennale poster */
+.bpost{position:relative;width:100%;aspect-ratio:1280/1600;overflow:hidden;background:#F6F1E6;container-type:inline-size}
+.bpost svg,.bpost>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;display:block;margin:0!important;box-shadow:none!important}
+.bpost>img{object-fit:fill}
+.bpost circle{transform-box:view-box;animation-name:bspin;animation-timing-function:linear;animation-iteration-count:infinite}
+.bpost .bg-g{mix-blend-mode:normal}
+@keyframes bspin{to{transform:rotate(360deg)}}
+.btk{position:absolute;inset-inline:0;bottom:0;height:7.8125%;overflow:hidden;background:#20702F}
+.btk i{position:absolute;top:0;bottom:0;left:0;width:200%;background:url(/img/bien_ticker.webp) repeat-x left top/14.53125% 100%;animation:btick 9s linear infinite}
+@keyframes btick{from{transform:translateX(-14.53125%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.bpost circle,.btk i{animation:none}}
+.nimg .bpost,.ybien-img .bpost{height:100%;width:auto;margin-inline:auto}
+.evd-img .bpost{max-width:min(100%,calc(82vh * .8));margin-inline:auto}

@@ -280,8 +280,7 @@ const COMP = [
  ['lab','news', 0,18.4, 0,10.6, .02,0], ['lab','events', 4,19.87, 4,12.05, .02,0],
  ['tri-d','--c-blue', 13.26,19.9, 11.6,10.2, -.12,-.12], ['sq','--c-forest', 13.36,20.9, 11.7,11.2, .1,0],
  ['ci','--c-olive', 2.75,24.25, 9.2,12.4, -.1,0], ['ci','--c-red', 3.7,24.25, 10.15,12.4, .08,0],
- ['lab','newsletter', 8,24.57, 16,11.3, .02,0], ['sq','--c-brown', 12,26.02, 15.05,12.75, -.1,0],
- ['lab','calls', 0,27.0, 20,12.75, .02,0]
+ ['lab','newsletter', 8,24.57, 16,11.3, .02,0], ['sq','--c-brown', 12,26.02, 15.05,12.75, -.1,0]
 ];
 function compHTML(){
   return `<section class="comp" aria-label="ניווט">${COMP.map(([t,c,mx,my,dx,dy,k,r])=>{
@@ -297,9 +296,10 @@ function compHTML(){
 const HOME_PIN = ['summary-2026'];
 let homeFilter='';
 function homeItems(f){
-  const ok = it => !it.tags.includes('calls') && (!f || it.tags.includes(f));
+  const ok = it => !f || it.tags.includes(f);
   const pinned = HOME_PIN.map(id=>ITEMSBY[id]).filter(it=>it && ok(it));
-  const rest = [...nowItems(), ...pastItems()].filter(it=>ok(it) && !pinned.includes(it));
+  let nc=0; const rest = [...nowItems(), ...pastItems()].filter(it=>ok(it) && !pinned.includes(it))
+    .filter(it=>f || !it.tags.includes('calls') || ++nc<=2); /* ב״הכול״: עד 2 קולות קוראים, כדי שיישאר מקום לשאר העדכונים */
   return [...pinned, ...rest].slice(0,6);
 }
 function drawHome(){
@@ -347,7 +347,7 @@ PAGES.home = () => {
   </div></section>
 
   <section class="blk"><div class="wrap"><div class="blk-head"><h2>מה קורה באיגוד?</h2><a class="more" id="home-more" href="#news">לכל העדכונים</a></div>
-    <div class="fchips home-chips" role="group" aria-label="סינון עדכונים">${[['','הכול']].concat(Object.entries(TAGS).filter(([k])=>k!=='calls').map(([k,g])=>[k,g.l])).map(([k,l])=>`<button class="chip htag" data-f="${k}" aria-pressed="${k?'false':'true'}"${k?` style="--c:var(${TAGS[k].c})"`:''}>${k?'<i aria-hidden="true"></i>':''}${l}</button>`).join('')}</div>
+    <div class="fchips home-chips" role="group" aria-label="סינון עדכונים">${[['','הכול']].concat(Object.entries(TAGS).map(([k,g])=>[k,g.l])).map(([k,l])=>`<button class="chip htag" data-f="${k}" aria-pressed="${k?'false':'true'}"${k?` style="--c:var(${TAGS[k].c})"`:''}>${k?'<i aria-hidden="true"></i>':''}${l}</button>`).join('')}</div>
     <div class="ngrid" id="home-feed"></div></div></section>
 
   <section class="blk ach"><div class="wrap"><div class="blk-head"><h2>מה עשינו בשבילכם.ן</h2></div>

@@ -293,11 +293,12 @@ function compHTML(){
 
 /* ---------- home: what's going on + achievements ---------- */
 // עריכה: מזהי עדכונים שיופיעו ראשונים ב״מה קורה באיגוד?״, לפי הסדר. אחריהם: אירועים קרובים, ואז העדכונים האחרונים.
-const HOME_PIN = ['summary-2026'];
+const HOME_PIN = ['summary-2026','call-biennale','ev-prologue27','NL_LATEST']; /* NL_LATEST = הגיליון האחרון של הניוזלטר */
 let homeFilter='';
 function homeItems(f){
   const ok = it => !f || it.tags.includes(f);
-  const pinned = HOME_PIN.map(id=>ITEMSBY[id]).filter(it=>it && ok(it));
+  const nlLast = ITEMS.filter(i=>i.nl).sort((x,y)=>y.sort.localeCompare(x.sort))[0];
+  const pinned = HOME_PIN.map(id=>id==='NL_LATEST'?nlLast:ITEMSBY[id]).filter(it=>it && ok(it));
   let nc=0; const rest = [...nowItems(), ...pastItems()].filter(it=>ok(it) && !pinned.includes(it))
     .filter(it=>f || !it.tags.includes('calls') || ++nc<=2); /* ב״הכול״: עד 2 קולות קוראים, כדי שיישאר מקום לשאר העדכונים */
   return [...pinned, ...rest].slice(0,6);

@@ -15,7 +15,7 @@ IMG['p_roni-brodetzky']='/img/p_roni-brodetzky.jpg';
 IMG['p_lior-ronen']='/img/p_lior-ronen.jpg';
 IMG['p_itamar-gross']='/img/p_itamar-gross.jpg';
 IMG['yr_grid']='/img/yr_grid.jpg';
-Object.assign(IMG, {c_intimadance:'/img/c_intimadance.jpg', c_dofen:'/img/c_dofen.jpg', pr27a:'/img/pr27a.jpg', pr27b:'/img/pr27b.jpg', pr27c:'/img/pr27c.jpg', pr27d:'/img/pr27d.jpg'});
+Object.assign(IMG, {c_intimadance:'/img/c_intimadance.jpg', c_dofen:'/img/c_dofen.jpg', c_hasimta27:'/img/c_hasimta27.jpg', pr27a:'/img/pr27a.jpg', pr27b:'/img/pr27b.jpg', pr27c:'/img/pr27c.jpg', pr27d:'/img/pr27d.jpg'});
 Object.assign(IMG, {"mc_photo": "/img/mc_photo.jpg", "s3a": "/img/s3a.jpg", "s3b": "/img/s3b.jpg", "s3c": "/img/s3c.jpg", "s3d": "/img/s3d.jpg", "leb1": "/img/leb1.jpg", "leb2": "/img/leb2.jpg", "leb3": "/img/leb3.jpg", "leb4": "/img/leb4.jpg", "leb5": "/img/leb5.jpg", "leb6": "/img/leb6.jpg"});
 const MAILTO = 'mailto:directorsunion@gmail.com';
 const MAIL = '<a href="mailto:directorsunion@gmail.com" dir="ltr">directorsunion@gmail.com</a>';
@@ -110,6 +110,12 @@ const CALLS = [
    'שליחת הצעות: <a href="mailto:hafaka@tmu-na.org.il" dir="ltr">hafaka@tmu-na.org.il</a>. יש לרשום בנושא המייל: אינטימדאנס 2027 + שם היוצר.ת.',
    'ניהול אמנותי: ניב שינפלד ואורן לאור.'],
   url:'mailto:hafaka@tmu-na.org.il?subject='+encodeURIComponent('אינטימדאנס 2027 + '), poster:'c_intimadance', cta:'לשליחת הצעה'},
+ {id:'hasimta27', deadline:'2027-01-23', deadlineLabel:'23.1.2027, מוצאי שבת בחצות', title:'הגשת מועמדות לפרזנטציה: תיאטרון הסמטה', partner:'תיאטרון הסמטה',
+  sub:'תיאטרון הסמטה המתחדש מזמין יוצרים.ות להגיש יצירות מוכנות או כאלה שנמצאות בשלב הפקה ופיתוח.', when:'ניתן להגיש יצירות מוכנות או בתהליך הפקה',
+  body:['תיאטרון הסמטה המתחדש מזמין יוצרים.ות המעוניינים.ות להביא לבמה יצירות פורצות דרך, ניסיוניות וחדשניות, מצחיקות, מבהילות, סאטיריות, מוזיקליות, תנועתיות, או בקיצור כל מה שתרצו או תמציאו. העיקר שיהיה מקורי, רענן וערני.',
+   'ניתן להגיש הצגות ומופעים שכבר מוכנים, או כאלה שנמצאים בתהליך הפקה.',
+   '<b>תאריך אחרון להגשה:</b> 23.1.2027, מוצאי שבת בחצות.'],
+  url:'https://docs.google.com/forms/d/e/1FAIpQLSeBxqZr8jmG4XgkuL3fCR_ccG5N_J0rWVQbARVXBV6j_o0EMw/viewform', poster:'c_hasimta27', cta:'להגשת מועמדות'},
  {id:'dofen', deadline:'2027-01-30', deadlineLabel:'30.1.2027', title:'הצטרפות לרפרטואר תיאטרון הדופנ', partner:'תיאטרון הדופנ, פתח תקווה',
   sub:'הפרינג׳ של פתח תקווה מזמין יוצרים ויוצרות להגיש מועמדות להשתלבות ברפרטואר התיאטרון לעונה הקרובה.', when:'פרזנטציות: 10.2.2027, 10:00 עד 16:00, בתיאטרון הדופנ',
   body:['תיאטרון הדופנ, הפרינג׳ של פתח תקווה, מזמין יוצרים ויוצרות להגיש מועמדות להשתלבות ברפרטואר התיאטרון לעונה הקרובה.',
